@@ -1,17 +1,17 @@
-include <#iostream>
+#include <iostream>
 
 enum Operation {
     MULTIPLY,
     DIVIDE,
     ADD,
     SUBTRACT
-}
+};
 
 class ExprNode {
     public:
     virtual double evaluate() const = 0;
     virtual ~ExprNode() = default;
-}
+};
 
 class NumberNode : public ExprNode {
     double value;
@@ -20,7 +20,7 @@ class NumberNode : public ExprNode {
     double evaluate() const override {
         return value;
     }
-}
+};
 
 class BinaryOpNode : public ExprNode {
     Operation op;
@@ -46,7 +46,7 @@ class BinaryOpNode : public ExprNode {
         delete left;
         delete right;
     }
-}
+};
 
 
 int main() {

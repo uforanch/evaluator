@@ -1,0 +1,10 @@
+[
+  "tests/test_main.py::test_eval",
+  "tests/test_main.py::test_parser_00",
+  "tests/test_main.py::test_parser_01",
+  "tests/test_main.py::test_parser_error_00",
+  "tests/test_main.py::test_parser_error_01",
+  "tests/test_main.py::test_parser_error_02",
+  "tests/test_main.py::test_parser_error_03",
+  "tests/test_main.py::test_tokenizer_00"
+]

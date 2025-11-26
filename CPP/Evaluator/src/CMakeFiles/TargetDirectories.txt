@@ -1,0 +1,2 @@
+/home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/src/CMakeFiles/edit_cache.dir
+/home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/src/CMakeFiles/rebuild_cache.dir

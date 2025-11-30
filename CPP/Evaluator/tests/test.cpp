@@ -10,35 +10,41 @@ TEST_CASE("Tokenizer1"){
     std::cout << "Running Tokenizer" << std::endl;
     Tokenizer tokenizer("3 + 5 * ( 2 - 8 )");
     Token token = tokenizer.getNextToken();
+
+    std::cout << token.value << std::endl;
     REQUIRE(token.type == Token::NUMBER);
-    REQUIRE(token.value == "3");
+    REQUIRE(token.value == 3);
+
+
+    token = tokenizer.getNextToken();
+
+    std::cout << token.value << std::endl;
+    REQUIRE(token.type == Token::OPERATOR);
+    REQUIRE(token.value == 3);
+
+
+    token = tokenizer.getNextToken();
+    REQUIRE(token.type == Token::NUMBER);
+    REQUIRE(token.value == 5);
 
     token = tokenizer.getNextToken();
     REQUIRE(token.type == Token::OPERATOR);
-    REQUIRE(token.value == "3");
-
-    token = tokenizer.getNextToken();
-    REQUIRE(token.type == Token::NUMBER);
-    REQUIRE(token.value == "5");
-
-    token = tokenizer.getNextToken();
-    REQUIRE(token.type == Token::OPERATOR);
-    REQUIRE(token.value == "1");
+    REQUIRE(token.value == 1);
 
     token = tokenizer.getNextToken();
     REQUIRE(token.type == Token::LPAREN);
 
     token = tokenizer.getNextToken();
     REQUIRE(token.type == Token::NUMBER);
-    REQUIRE(token.value == "2");
+    REQUIRE(token.value == 2);
 
     token = tokenizer.getNextToken();
     REQUIRE(token.type == Token::OPERATOR);
-    REQUIRE(token.value == "4");
+    REQUIRE(token.value == 4);
 
     token = tokenizer.getNextToken();
     REQUIRE(token.type == Token::NUMBER);
-    REQUIRE(token.value == "8");
+    REQUIRE(token.value == 8);
 
     token = tokenizer.getNextToken();
     REQUIRE(token.type == Token::RPAREN);

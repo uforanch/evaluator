@@ -1,5 +1,48 @@
 #include <catch2/catch_test_macros.hpp>
+#include <iostream>
+#include "../src.h"
 
 TEST_CASE("Example Test") {
     REQUIRE(1 + 1 == 2);
+}
+
+TEST_CASE("Tokenizer1"){
+    std::cout << "Running Tokenizer" << std::endl;
+    Tokenizer tokenizer("3 + 5 * ( 2 - 8 )");
+    Token token = tokenizer.getNextToken();
+    REQUIRE(token.type == Token::NUMBER);
+    REQUIRE(token.value == "3");
+
+    token = tokenizer.getNextToken();
+    REQUIRE(token.type == Token::OPERATOR);
+    REQUIRE(token.value == "3");
+
+    token = tokenizer.getNextToken();
+    REQUIRE(token.type == Token::NUMBER);
+    REQUIRE(token.value == "5");
+
+    token = tokenizer.getNextToken();
+    REQUIRE(token.type == Token::OPERATOR);
+    REQUIRE(token.value == "1");
+
+    token = tokenizer.getNextToken();
+    REQUIRE(token.type == Token::LPAREN);
+
+    token = tokenizer.getNextToken();
+    REQUIRE(token.type == Token::NUMBER);
+    REQUIRE(token.value == "2");
+
+    token = tokenizer.getNextToken();
+    REQUIRE(token.type == Token::OPERATOR);
+    REQUIRE(token.value == "4");
+
+    token = tokenizer.getNextToken();
+    REQUIRE(token.type == Token::NUMBER);
+    REQUIRE(token.value == "8");
+
+    token = tokenizer.getNextToken();
+    REQUIRE(token.type == Token::RPAREN);
+
+    token = tokenizer.getNextToken();
+    REQUIRE(token.type == Token::END);
 }

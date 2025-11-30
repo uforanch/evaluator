@@ -7,7 +7,7 @@ enum Operation {
     SUBTRACT
 };
 
-Operation opList = {Operation::MULTIPLY, Operation::DIVIDE, Operation::ADD, Operation::SUBTRACT};
+Operation opList[4] = {Operation::MULTIPLY, Operation::DIVIDE, Operation::ADD, Operation::SUBTRACT};
 
 class ExprNode {
     public:
@@ -101,7 +101,8 @@ class Tokenizer {
                     returnToken.value = static_cast<unsigned int>(c);
                     return returnToken;
                 } 
-                throw std::runtime_error("Unknonwn character");            
+                throw std::runtime_error("Unknonwn character");
+            
         }
     }
 };

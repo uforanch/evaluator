@@ -1,0 +1,5 @@
+if(EXISTS "/home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/tests/my_tests-b12d07c_tests.cmake")
+  include("/home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/tests/my_tests-b12d07c_tests.cmake")
+else()
+  add_test(my_tests_NOT_BUILT-b12d07c my_tests_NOT_BUILT-b12d07c)
+endif()

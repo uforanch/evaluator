@@ -1,5 +1,5 @@
 #include <iostream>
-
+#include <vector>
 
 enum Operation {
     MULTIPLY,
@@ -25,9 +25,10 @@ class NumberNode : public ExprNode {
 
 class BinaryOpNode : public ExprNode {
     Operation op;
+    public:
+
     ExprNode* left;
     ExprNode* right;
-    public:
     BinaryOpNode(Operation operation, ExprNode* lhs, ExprNode* rhs)
         : op(operation), left(lhs), right(rhs) {}
     double evaluate() const override {
@@ -116,5 +117,167 @@ class Tokenizer {
                 throw std::runtime_error("Unknonwn character");
             
         }
+    }
+};
+
+class Parser {
+    /*
+    NOTE: in a real life implementation, would make a friend class 
+    for testing private methods. Here, for simplicity, make them public.
+    
+    */
+    public:
+    std::vector<Token> parse_expression(Tokenizer* tokenizer){
+        int tokensCollected = 0;
+        int parenCount = 0;
+        std::vector<Token> outputTokens;
+        while (true){
+            Token t = tokenizer->getNextToken();
+            if ((t.type == Token::END) && (parenCount == 0)){
+                outputTokens.push_back(t);
+                return outputTokens;
+            } else if (t.type == Token::END){
+                throw std::runtime_error("Unexpected end of expression");
+            } else if (t.type == Token::LPAREN){
+                parenCount++;
+                outputTokens.push_back(t);
+                tokensCollected++;
+            } else if (t.type == Token::RPAREN){
+                parenCount--;
+                if (parenCount < 0){
+                    throw std::runtime_error("Mismatched parentheses");
+                }
+                outputTokens.push_back(t);
+                tokensCollected++;
+                continue;
+            } else if (t.type == Token::NUMBER) {
+                if (tokensCollected > 0){
+                    Token prevToken = outputTokens.back();
+                    if (prevToken.type == Token::RPAREN){
+                        throw std::runtime_error("Missing operator between operands");
+                    } else if (prevToken.type == Token::NUMBER){
+                        t.value = prevToken.value * 10 + t.value;
+                        outputTokens.pop_back();
+                        outputTokens.push_back(t);
+                    }
+                }
+
+            } else if (t.type == Token::OPERATOR){
+                if (tokensCollected == 0){
+                    throw std::runtime_error("Expression cannot start with an operator");
+                } else if (tokensCollected > 0){
+                    Token prevToken = outputTokens.back();
+                    if (prevToken.type == Token::OPERATOR){
+                        throw std::runtime_error("Two operators in succession");
+                    }
+                }
+                outputTokens.push_back(t);
+                tokensCollected++;
+            } else {
+                throw std::runtime_error("Unknown token type");
+            }
+        }
+    }
+
+    ExprNode* parseToTree(Tokenizer* tokenizer){
+        std::vector<Token> tokens = parse_expression(tokenizer);
+        std::vector<std::vector<ExprNode*>> stackOfStacks;
+        stackOfStacks.push_back(std::vector<ExprNode*>());
+        std::vector<Operation> opPrecedence = {MULTIPLY, DIVIDE, ADD, SUBTRACT};
+        for (size_t i =0; i < tokens.size(); i++){
+            Token t = tokens.at(i);
+            if (t.type == Token::LPAREN){
+                stackOfStacks.push_back(std::vector<ExprNode*>());
+                continue;
+            } else if ((t.type == Token::RPAREN) || (t.type == Token::END)){
+                if (stackOfStacks.empty()){
+                    throw std::runtime_error("Mismatched parentheses");
+                }
+                std::vector<ExprNode*> endStack = stackOfStacks.back();
+                std::vector<ExprNode*> currentStack;
+                std::vector<ExprNode*> nextStack;
+                while (!endStack.empty()){
+                    currentStack.push_back(endStack.back());
+                    //NOTE: Cannot set end of endStack to a variable
+                    //as it's a virtual class, but can only be done with pointers
+                    endStack.pop_back();
+                }
+
+                stackOfStacks.pop_back();
+                // process down to one node
+                for (Operation op: opPrecedence){
+                    /*
+                    Can't pop left. 
+                    Use reversed stack to process left to right
+                    
+                    */
+                    /*
+                    while current stack is not empty:
+                    LEFT TO RIGHT - pay ATTENTION!
+                    Get left token (pop left) from current stack
+                    if it's the correct type of operation - 
+                    right pop new stack (last number processed)
+                    left pop current stack
+                    make op - put on new stack
+
+                    end of this swap the two stackss
+                    
+                    */
+                   /*
+                   NOTE: The python program is slighty wrong- 
+                   operations performed right to left. Correct later
+
+                   */
+                    while (!currentStack.empty()){
+                        ExprNode* node = currentStack.back();
+                        currentStack.pop_back();
+                        if (BinaryOpNode* opNode = dynamic_cast<BinaryOpNode*>(node)){
+                            opNode->left = nextStack.back();
+                            nextStack.pop_back();
+                            opNode->right = currentStack.back();
+                            currentStack.pop_back();
+                            nextStack.push_back(opNode);
+
+                    } else {
+                        nextStack.push_back(node);
+                    }}
+                    while(!nextStack.empty()){
+                        currentStack.push_back(nextStack.back());
+                        nextStack.pop_back();
+                    }
+               
+                }
+
+
+                  
+
+                
+                stackOfStacks.back().push_back(currentStack.back());
+                currentStack.pop_back();
+
+            }  else if (t.type == Token::NUMBER){
+                stackOfStacks.back().push_back(&NumberNode(t.value));
+
+            } else if (t.type == Token::OPERATOR){
+                stackOfStacks.back().push_back(&BinaryOpNode(opPrecedence.at(t.value), nullptr, nullptr));
+            }
+        }
+
+
+        return stackOfStacks.back().back(); 
+    }   
+
+    /*
+    Remaining code: Public evalutate expression. 
+    ADDITION: Needs to destruct the tokenizer after use!
+    ADDITION: need to test if memory is freed properly!
+    */
+    double evaluateExpression(const std::string& expr){
+        Tokenizer* tokenizer = new Tokenizer(expr);
+        ExprNode* root = parseToTree(tokenizer);
+        double result = root->evaluate();
+        delete root;
+        delete tokenizer;
+        return result;
     }
 };

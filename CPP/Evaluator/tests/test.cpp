@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <iostream>
 #include "../src.h"
+#include <catch_amalgamated.hpp>
 
 TEST_CASE("Example Test") {
     REQUIRE(1 + 1 == 2);
@@ -51,4 +52,9 @@ TEST_CASE("Tokenizer1"){
 
     token = tokenizer.getNextToken();
     REQUIRE(token.type == Token::END);
+}
+
+TEST_CASE("Parser1"){
+    Tokenizer tokenizer("))");
+    REQUIRE_THROWS_WITH(Parser().parse_expression(&tokenizer), "Mismatched parentheses");
 }

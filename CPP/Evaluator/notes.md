@@ -1,4 +1,6 @@
-Need to figure out gitignore
+TODO:
+* Need to figure out gitignore
+* Need to
 
-`cmake -S build -B src` from this folder
+`cmake -B build` then `cmake --build build`
 

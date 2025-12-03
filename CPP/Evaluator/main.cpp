@@ -1,10 +1,14 @@
 #include <iostream>
 #include "src.h"
 
-int main() {
-    std::cout << "Hello, World!" << std::endl;
+int main(int argc, char* argv[]) {
+    if (argc < 2){
+        return 1;
+    }
+    std::string expression = argv[1];
+    Parser parser;
+    double result = parser.evaluateExpression(expression);
+    std::cout << "Result: " << result << std::endl;
     return 0;
-    Parser p = Parser();
-    Tokenizer t = Tokenizer("3 + 5 * ( 2 - 8 )");
     
 }

@@ -205,4 +205,6 @@ tests/CMakeFiles/my_tests.dir/test.cpp.o: \
  /home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/_deps/catch2-src/src/catch2/../catch2/internal/catch_preprocessor_remove_parens.hpp \
  /usr/include/c++/13/iostream /usr/include/c++/13/istream \
  /usr/include/c++/13/bits/istream.tcc \
- /home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/tests/../src.h
+ /home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/tests/../src.h \
+ /home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/_deps/catch2-src/src/catch2/../catch2/matchers/catch_matchers.hpp \
+ /home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/_deps/catch2-src/src/catch2/../catch2/matchers/internal/catch_matchers_impl.hpp

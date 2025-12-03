@@ -127,6 +127,19 @@ depend:
 .PHONY : depend
 
 #=============================================================================
+# Target rules for targets named evaluator
+
+# Build rule for target.
+evaluator: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 evaluator
+.PHONY : evaluator
+
+# fast build rule for target.
+evaluator/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/evaluator.dir/build.make CMakeFiles/evaluator.dir/build
+.PHONY : evaluator/fast
+
+#=============================================================================
 # Target rules for targets named Experimental
 
 # Build rule for target.
@@ -529,6 +542,30 @@ my_tests/fast:
 	$(MAKE) $(MAKESILENT) -f tests/CMakeFiles/my_tests.dir/build.make tests/CMakeFiles/my_tests.dir/build
 .PHONY : my_tests/fast
 
+main.o: main.cpp.o
+.PHONY : main.o
+
+# target to build an object file
+main.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/evaluator.dir/build.make CMakeFiles/evaluator.dir/main.cpp.o
+.PHONY : main.cpp.o
+
+main.i: main.cpp.i
+.PHONY : main.i
+
+# target to preprocess a source file
+main.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/evaluator.dir/build.make CMakeFiles/evaluator.dir/main.cpp.i
+.PHONY : main.cpp.i
+
+main.s: main.cpp.s
+.PHONY : main.s
+
+# target to generate assembly for a file
+main.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/evaluator.dir/build.make CMakeFiles/evaluator.dir/main.cpp.s
+.PHONY : main.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -568,7 +605,11 @@ help:
 	@echo "... NightlyUpdate"
 	@echo "... Catch2"
 	@echo "... Catch2WithMain"
+	@echo "... evaluator"
 	@echo "... my_tests"
+	@echo "... main.o"
+	@echo "... main.i"
+	@echo "... main.s"
 .PHONY : help
 
 

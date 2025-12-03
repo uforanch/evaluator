@@ -24,9 +24,9 @@ class NumberNode : public ExprNode {
 };
 
 class BinaryOpNode : public ExprNode {
-    Operation op;
+   
     public:
-
+ Operation op;
     ExprNode* left;
     ExprNode* right;
     BinaryOpNode(Operation operation, ExprNode* lhs, ExprNode* rhs)
@@ -52,7 +52,7 @@ class BinaryOpNode : public ExprNode {
 
 struct Token {
     enum Type { NUMBER, OPERATOR, LPAREN, RPAREN, END} type;
-    int value;
+    int value = 0;
 };
 
 class Tokenizer {
@@ -135,6 +135,7 @@ class Parser {
             Token t = tokenizer->getNextToken();
             if ((t.type == Token::END) && (parenCount == 0)){
                 outputTokens.push_back(t);
+                std::cout << "End of expression reached with balanced parentheses." << std::endl;
                 return outputTokens;
             } else if (t.type == Token::END){
                 throw std::runtime_error("Unexpected end of expression");
@@ -159,8 +160,17 @@ class Parser {
                         t.value = prevToken.value * 10 + t.value;
                         outputTokens.pop_back();
                         outputTokens.push_back(t);
+                        tokensCollected ++;
+                    } else {
+                        outputTokens.push_back(t);
+                        tokensCollected++;
+                        continue;
                     }
-                }
+                }else {
+                        outputTokens.push_back(t);
+                        tokensCollected++;
+                        continue;
+                    }
 
             } else if (t.type == Token::OPERATOR){
                 if (tokensCollected == 0){
@@ -185,15 +195,20 @@ class Parser {
         stackOfStacks.push_back(std::vector<ExprNode*>());
         std::vector<Operation> opPrecedence = {MULTIPLY, DIVIDE, ADD, SUBTRACT};
         for (size_t i =0; i < tokens.size(); i++){
+            std::cout << "Processing token " << i << std::endl;
             Token t = tokens.at(i);
+            std::cout << "Token type: " << t.type << ", value: " << t.value << std::endl;
             if (t.type == Token::LPAREN){
+                std::cout << "Pushing new stack for LPAREN" << std::endl;
                 stackOfStacks.push_back(std::vector<ExprNode*>());
-                continue;
+                
             } else if ((t.type == Token::RPAREN) || (t.type == Token::END)){
+                std::cout << "Processing end of parenthesis or end of expression" << std::endl;
                 if (stackOfStacks.empty()){
                     throw std::runtime_error("Mismatched parentheses");
                 }
                 std::vector<ExprNode*> endStack = stackOfStacks.back();
+                stackOfStacks.pop_back();
                 std::vector<ExprNode*> currentStack;
                 std::vector<ExprNode*> nextStack;
                 while (!endStack.empty()){
@@ -202,8 +217,8 @@ class Parser {
                     //as it's a virtual class, but can only be done with pointers
                     endStack.pop_back();
                 }
+                std::cout << "End stack processed " << std::endl;
 
-                stackOfStacks.pop_back();
                 // process down to one node
                 for (Operation op: opPrecedence){
                     /*
@@ -232,38 +247,64 @@ class Parser {
                         ExprNode* node = currentStack.back();
                         currentStack.pop_back();
                         if (BinaryOpNode* opNode = dynamic_cast<BinaryOpNode*>(node)){
+                            if (opNode->op != op){
+                                nextStack.push_back(node);
+                                continue;
+                            }
+                            std::cout << "Processing operation node" << std::endl;
                             opNode->left = nextStack.back();
                             nextStack.pop_back();
                             opNode->right = currentStack.back();
                             currentStack.pop_back();
                             nextStack.push_back(opNode);
+                            std::cout << "Pushed operation node to next stack" << std::endl;
 
-                    } else {
-                        nextStack.push_back(node);
-                    }}
+                        } else {
+                            nextStack.push_back(node);
+                        }
+                    }
+                    std::cout << "Processed operation for current stack" << std::endl;
                     while(!nextStack.empty()){
                         currentStack.push_back(nextStack.back());
                         nextStack.pop_back();
                     }
+                    std::cout << "Swapped stacks for next operation" << std::endl;
+                    
                
                 }
 
 
                   
 
-                
+                std::cout << "Finished processing all operations in stack" << std::endl;
+                std::cout << stackOfStacks.size() << " stacks remaining." << std::endl;
+                std::cout << "Current stack size: " << currentStack.size() << std::endl;
+                if (stackOfStacks.size() > 0){
                 stackOfStacks.back().push_back(currentStack.back());
-                currentStack.pop_back();
+                } else {
+                    stackOfStacks.push_back(currentStack);
+                }
+                std::cout << "Merged root into last stack for RPAREN/END" << std::endl;
 
             }  else if (t.type == Token::NUMBER){
-                stackOfStacks.back().push_back(&NumberNode(t.value));
+                std::cout << "Creating number node for value: " << t.value << std::endl;
+                ExprNode* numberNode = new NumberNode(t.value);
+                stackOfStacks.back().push_back(numberNode);
 
             } else if (t.type == Token::OPERATOR){
-                stackOfStacks.back().push_back(&BinaryOpNode(opPrecedence.at(t.value), nullptr, nullptr));
+                std::cout << "Creating operator node for operator: " << t.value << std::endl;
+                ExprNode* opNode = new BinaryOpNode(opPrecedence.at(t.value-1), nullptr, nullptr);
+                stackOfStacks.back().push_back(opNode);
             }
+            std::cout << "Current stack size: " << stackOfStacks.back().size() << std::endl;
+            for (int i =0; i<stackOfStacks.size(); i++){
+                std::cout << "Stack " << i << " size: " << stackOfStacks.at(i).size() << std::endl;
+            }
+
+            
         }
 
-
+        std::cout << "end of parse tree";
         return stackOfStacks.back().back(); 
     }   
 

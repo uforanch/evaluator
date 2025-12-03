@@ -1,3 +1,4 @@
+/home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/CMakeFiles/evaluator.dir
 /home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/CMakeFiles/Experimental.dir
 /home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/CMakeFiles/Nightly.dir
 /home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/CMakeFiles/Continuous.dir

@@ -63,6 +63,7 @@ CMAKE_BINARY_DIR = /home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/b
 # Directory level rules for the build root directory
 
 # The main recursive "all" target.
+all: CMakeFiles/evaluator.dir/all
 all: _deps/catch2-build/all
 all: tests/all
 .PHONY : all
@@ -73,6 +74,7 @@ preinstall: tests/preinstall
 .PHONY : preinstall
 
 # The main recursive "clean" target.
+clean: CMakeFiles/evaluator.dir/clean
 clean: CMakeFiles/Experimental.dir/clean
 clean: CMakeFiles/Nightly.dir/clean
 clean: CMakeFiles/Continuous.dir/clean
@@ -151,6 +153,32 @@ tests/preinstall:
 # Recursive "clean" directory target.
 tests/clean: tests/CMakeFiles/my_tests.dir/clean
 .PHONY : tests/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/evaluator.dir
+
+# All Build rule for target.
+CMakeFiles/evaluator.dir/all:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/evaluator.dir/build.make CMakeFiles/evaluator.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/evaluator.dir/build.make CMakeFiles/evaluator.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/CMakeFiles --progress-num=97,98 "Built target evaluator"
+.PHONY : CMakeFiles/evaluator.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/evaluator.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/CMakeFiles 2
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/evaluator.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/CMakeFiles 0
+.PHONY : CMakeFiles/evaluator.dir/rule
+
+# Convenience name for target.
+evaluator: CMakeFiles/evaluator.dir/rule
+.PHONY : evaluator
+
+# clean rule for target.
+CMakeFiles/evaluator.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/evaluator.dir/build.make CMakeFiles/evaluator.dir/clean
+.PHONY : CMakeFiles/evaluator.dir/clean
 
 #=============================================================================
 # Target rules for target CMakeFiles/Experimental.dir
@@ -887,12 +915,12 @@ CMakeFiles/ContinuousSubmit.dir/clean:
 _deps/catch2-build/src/CMakeFiles/Catch2.dir/all:
 	$(MAKE) $(MAKESILENT) -f _deps/catch2-build/src/CMakeFiles/Catch2.dir/build.make _deps/catch2-build/src/CMakeFiles/Catch2.dir/depend
 	$(MAKE) $(MAKESILENT) -f _deps/catch2-build/src/CMakeFiles/Catch2.dir/build.make _deps/catch2-build/src/CMakeFiles/Catch2.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/CMakeFiles --progress-num=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96 "Built target Catch2"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/CMakeFiles --progress-num=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94 "Built target Catch2"
 .PHONY : _deps/catch2-build/src/CMakeFiles/Catch2.dir/all
 
 # Build rule for subdir invocation for target.
 _deps/catch2-build/src/CMakeFiles/Catch2.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/CMakeFiles 96
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/CMakeFiles 94
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 _deps/catch2-build/src/CMakeFiles/Catch2.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/CMakeFiles 0
 .PHONY : _deps/catch2-build/src/CMakeFiles/Catch2.dir/rule
@@ -913,12 +941,12 @@ _deps/catch2-build/src/CMakeFiles/Catch2.dir/clean:
 _deps/catch2-build/src/CMakeFiles/Catch2WithMain.dir/all: _deps/catch2-build/src/CMakeFiles/Catch2.dir/all
 	$(MAKE) $(MAKESILENT) -f _deps/catch2-build/src/CMakeFiles/Catch2WithMain.dir/build.make _deps/catch2-build/src/CMakeFiles/Catch2WithMain.dir/depend
 	$(MAKE) $(MAKESILENT) -f _deps/catch2-build/src/CMakeFiles/Catch2WithMain.dir/build.make _deps/catch2-build/src/CMakeFiles/Catch2WithMain.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/CMakeFiles --progress-num=97,98 "Built target Catch2WithMain"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/CMakeFiles --progress-num=95,96 "Built target Catch2WithMain"
 .PHONY : _deps/catch2-build/src/CMakeFiles/Catch2WithMain.dir/all
 
 # Build rule for subdir invocation for target.
 _deps/catch2-build/src/CMakeFiles/Catch2WithMain.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/CMakeFiles 98
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/CMakeFiles 96
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 _deps/catch2-build/src/CMakeFiles/Catch2WithMain.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/CMakeFiles 0
 .PHONY : _deps/catch2-build/src/CMakeFiles/Catch2WithMain.dir/rule
@@ -945,7 +973,7 @@ tests/CMakeFiles/my_tests.dir/all: _deps/catch2-build/src/CMakeFiles/Catch2WithM
 
 # Build rule for subdir invocation for target.
 tests/CMakeFiles/my_tests.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/CMakeFiles 100
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/CMakeFiles 98
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 tests/CMakeFiles/my_tests.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/uforanch/CodeProjects/projects/expreval/CPP/Evaluator/build/CMakeFiles 0
 .PHONY : tests/CMakeFiles/my_tests.dir/rule

@@ -59,6 +59,22 @@ TEST_CASE("Parser1"){
     REQUIRE_THROWS_WITH(Parser().parse_expression(&tokenizer), "Mismatched parentheses");
 }
 
+TEST_CASE("Parser2"){
+    Tokenizer tokenizer("()");
+    REQUIRE_THROWS_WITH(Parser().parse_expression(&tokenizer), "Empty parentheses");
+}
+
+TEST_CASE("Parser3"){
+    Tokenizer tokenizer("(+3)");
+    REQUIRE_THROWS_WITH(Parser().parse_expression(&tokenizer), "Operator cannot follow left parenthesis");
+}
+
+TEST_CASE("Parser4"){
+    Tokenizer tokenizer("(3+)");
+    REQUIRE_THROWS_WITH(Parser().parse_expression(&tokenizer), "Missing operand before right parenthesis");
+}
+
+
 
 TEST_CASE("Evaluate01"){
     Parser parser = Parser();
@@ -72,4 +88,16 @@ TEST_CASE("Evaluate02"){
     Parser parser = Parser();
     double result = parser.evaluateExpression("45/9/5");
     REQUIRE(result == 1);
+}
+
+TEST_CASE("Evaluate03"){
+    Parser parser = Parser();
+    double result = parser.evaluateExpression("3");
+    REQUIRE(result == 3);
+}
+
+TEST_CASE("Evaluate04"){
+    Parser parser = Parser();
+    double result = parser.evaluateExpression("(3)");
+    REQUIRE(result == 3);
 }

@@ -64,4 +64,100 @@ impl Evaluable for BinaryOpNodes {
     }
 }
 
+/*
+In my other code - I made a single get_next_token, 
+and two token run throughs.
 
+I could do that but I'd need a specific struct just to keep 
+our place in the original string and it seems... unnecessary?
+
+I'd consider doing this other implementation in my previous codebases...
+but I don't think it would actually make my code simpler in C++
+
+*/
+
+def tokenize(input: &str)-> Vec<Token> {
+    let mut tokensFirstPass = Vec::new();
+    for c: input.chars() {
+        match c {
+            '+' => tokensFirstPass.push(Token::OPERATION(Operation::ADD)),
+            '-' => tokensFirstPass.push(Token::OPERATION(Operation::SUBTRACT)),
+            '*' => tokensFirstPass.push(Token::OPERATION(Operation::MULTIPLY)),
+            '/' => tokensFirstPass.push(Token::OPERATION(Operation::DIVIDE)),
+            '(' => tokensFirstPass.push(Token::LPAREN),
+            ')' => tokensFirstPass.push(Token::RPAREN),
+            '0'..='9' => {
+                let value = c.to_digit(10).unwrap() as f64;
+                tokensFirstPass.push(Token::NUMBER(value));
+            },
+            _ => {}
+        }
+    }
+    tokensFirstPass.push(Token::END);
+    let mut tokensFinal = Vec::new();
+    let mut parenCount = 0;
+    for i in 0..tokensFirstPass.len() {
+        if i == 0 {
+            let lastToken = None;
+        } else {
+            let lastToken = Some(&tokensFirstPass[i - 1]);
+        }
+        let currentToken = &tokensFirstPass[i];
+        match currentToken {
+            Token::NUMBER(value) =>{
+                if let Some(Token::NUMBER(value)) = lastToken {
+                    tokensFinal.pop();
+                    let new_value = value * 10.0 + value;
+                    tokensFinal.push(Token::NUMBER(new_value));
+                } else if let Some(Token::RPAREN) = lastToken {
+                    panic!("Invalid syntax: number cannot follow a closing parenthesis");
+                } else {
+                    tokensFinal.push(currentToken);
+                }
+            }
+            Token::RPAREN | Token::END =>{
+                if let Token::RPAREN = currentToken {
+                    parenCount -= 1;
+                    if parenCount < 0 {
+                        panic!("Unmatched closing parenthesis");
+                    }
+                } else if let Token::END = currentToken {
+                    if parenCount != 0 {
+                        panic!("Unmatched opening parenthesis");
+                    }
+                }
+                tokensFinal.push(currentToken);
+            }
+            Token::LPAREN =>{
+                parenCount += 1;
+                if let Some(Token::NUMBER(_)) = lastToken {
+                    panic!("Invalid syntax: opening parenthesis cannot follow a number");
+                }
+                tokensFinal.push(currentToken);
+            }
+            Token::OPERATION(_) =>{
+                if let Some(Token::OPERATION(_)) = lastToken {
+                    panic!("Invalid syntax: two consecutive operators");
+                } else if let Some(Token::LPAREN) = lastToken {
+                    panic!("Invalid syntax: operator cannot follow an opening parenthesis");
+                }
+                tokensFinal.push(currentToken);
+            }
+            _ => {
+                panic!("Unexpected token encountered");
+            }
+
+        }
+
+    }
+    tokensFinal   
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn tokenize01() {
+
+    }

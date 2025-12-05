@@ -227,7 +227,12 @@ fn parseExpression(tokens: &Vec<Token>)-> f64 {
     let out = evaluateNodeTree(stackOfStacks.pop().unwrap().pop().unwrap());
     
     out
+}
 
+pu b fn evaluate(input: &str) -> f64 {
+    let tokens = tokenize(input);
+    let result = parseExpression(&tokens);
+    result
 }
 
 

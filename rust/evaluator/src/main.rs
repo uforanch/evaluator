@@ -1,3 +1,7 @@
+use evaluator::evaluate;
 fn main() {
-    println!("Hello, world!");
+    let args: Vec<String> = std::env::args().collect();
+    let input = &args[1];
+    let result = evaluate(input);
+    println!("Result: {}", result);
 }

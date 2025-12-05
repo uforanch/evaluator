@@ -161,6 +161,45 @@ fn tokenize(input: &str)-> Vec<Token> {
     tokensFinal   
 }
 
+fn parseExpression(tokens: &Vec<Token>)-> f64 {
+
+    let mut stackOfStacks = Vec::<Vec<dyn Evaluable>>::new();
+    stackOfStacks.push(Vec::new());
+    let opPrecedence = [
+        Operation::MULTIPLY,
+        Operation::DIVIDE,
+        Operation::ADD,
+        Operation::SUBTRACT
+    ];
+    for (i=0; i<tokens.len(); i++){
+        let currentToken = &tokens[i];
+        match currentToken {
+            Token::NUMBER(value) => {
+                let numberNode = NumberNodes { value: *value };
+                stackOfStacks.last_mut().ok_or().push(Box::new(numberNode));
+            }
+            Token::OPERATION(op) => {
+                // Handle operation
+                let opNode = BinaryOpNodes {left: None, right: None, operation: op.clone() };
+                stackOfStacks.last_mut().ok_or().push(Box::new(opNode));
+            }
+            Token::LPAREN => {
+                stackOfStacks.push(Vec::new());
+            }
+            Token::RPAREN => {
+                let completedStack = stackOfStacks.pop().unwrap();
+                // Handle completed sub-expression
+            }
+            Token::END => {
+                // Handle end of expression
+            }
+        }
+    }
+
+
+    0.0
+}
+
 
 #[cfg(test)]
 mod tests {

@@ -1,3 +1,4 @@
+#[derive(Clone, Debug, PartialEq)]
 enum Operation {
     MULTIPLY,
     DIVIDE,
@@ -5,6 +6,7 @@ enum Operation {
     SUBTRACT
 }
 
+#[derive(Clone, Debug)]
 enum Token {
     NUMBER(f64),
     OPERATION(Operation),
@@ -33,7 +35,7 @@ struct BinaryOpNodes {
     operation: Operation
 }
 
-Trait Evaluable {
+trait Evaluable {
     fn eval(&self) -> f64;
 }
 
@@ -76,9 +78,9 @@ but I don't think it would actually make my code simpler in C++
 
 */
 
-def tokenize(input: &str)-> Vec<Token> {
+fn tokenize(input: &str)-> Vec<Token> {
     let mut tokensFirstPass = Vec::new();
-    for c: input.chars() {
+    for c in String::from(input).chars() {
         match c {
             '+' => tokensFirstPass.push(Token::OPERATION(Operation::ADD)),
             '-' => tokensFirstPass.push(Token::OPERATION(Operation::SUBTRACT)),
@@ -94,32 +96,36 @@ def tokenize(input: &str)-> Vec<Token> {
         }
     }
     tokensFirstPass.push(Token::END);
-    let mut tokensFinal = Vec::new();
+    let mut tokensFinal = Vec::<Token>::new();
     let mut parenCount = 0;
-    for i in 0..tokensFirstPass.len() {
-        if i == 0 {
-            let lastToken = None;
-        } else {
-            let lastToken = Some(&tokensFirstPass[i - 1]);
-        }
-        let currentToken = &tokensFirstPass[i];
+    let mut tokensStack  = Vec::<Token>::new();
+    while tokensFirstPass.len() > 0 {
+        tokensStack.push(tokensFirstPass.pop().unwrap());
+    }
+    let mut lastToken: Option<Token> = None;
+    while tokensStack.len() > 0 {
+        let currentToken = tokensStack.pop().unwrap();
+        
         match currentToken {
-            Token::NUMBER(value) =>{
+            Token::NUMBER(_value) =>{
                 if let Some(Token::NUMBER(value)) = lastToken {
                     tokensFinal.pop();
-                    let new_value = value * 10.0 + value;
+                    let new_value = value * 10.0 + _value;
                     tokensFinal.push(Token::NUMBER(new_value));
                 } else if let Some(Token::RPAREN) = lastToken {
                     panic!("Invalid syntax: number cannot follow a closing parenthesis");
                 } else {
                     tokensFinal.push(currentToken);
                 }
+
             }
             Token::RPAREN | Token::END =>{
                 if let Token::RPAREN = currentToken {
                     parenCount -= 1;
                     if parenCount < 0 {
                         panic!("Unmatched closing parenthesis");
+                    } else if let Some(Token::OPERATION(_)) = lastToken {
+                        panic!("Invalid syntax: closing parenthesis cannot follow an operator");
                     }
                 } else if let Token::END = currentToken {
                     if parenCount != 0 {
@@ -148,6 +154,8 @@ def tokenize(input: &str)-> Vec<Token> {
             }
 
         }
+        lastToken = Some(tokensFinal.last().unwrap().clone());
+
 
     }
     tokensFinal   
@@ -159,5 +167,70 @@ mod tests {
     use super::*;
     #[test]
     fn tokenize01() {
+        let input = "12 + 34 * (56 - 78) / 90";
+        let tokens = tokenize(input);
+        let expected_tokens = vec![
+            Token::NUMBER(12.0),
+            Token::OPERATION(Operation::ADD),
+            Token::NUMBER(34.0),
+            Token::OPERATION(Operation::MULTIPLY),
+            Token::LPAREN,
+            Token::NUMBER(56.0),
+            Token::OPERATION(Operation::SUBTRACT),
+            Token::NUMBER(78.0),
+            Token::RPAREN,
+            Token::OPERATION(Operation::DIVIDE),
+            Token::NUMBER(90.0),
+            Token::END
+        ];
+        assert_eq!(tokens.len(), expected_tokens.len());
+        for (token, expected_token) in tokens.iter().zip(expected_tokens.iter()) {
+            match (token, expected_token) {
+                (Token::NUMBER(a), Token::NUMBER(b)) => assert_eq!(a, b),
+                (Token::OPERATION(a), Token::OPERATION(b)) => assert_eq!(a, b),
+                (Token::LPAREN, Token::LPAREN) => {},
+                (Token::RPAREN, Token::RPAREN) => {},
+                (Token::END, Token::END) => {},
+                _ => panic!("Tokens do not match"),
+            }
+        }
 
     }
+
+    #[test]
+    #[should_panic]
+    fn tokenize_panic00() {
+        let input = "(1 + 2";
+        let _tokens = tokenize(input);
+    }
+
+
+    #[test]
+    #[should_panic]
+    fn tokenize_panic01() {
+        let input = "(+ 2)";
+        let _tokens = tokenize(input);
+    }
+
+    #[test]
+    #[should_panic]
+    fn tokenize_panic02() {
+        let input = "(1 + 2))";
+        let _tokens = tokenize(input);
+    }
+
+    #[test]
+    #[should_panic]
+    fn tokenize_panic03() {
+        let input = "(1 + )";
+        let _tokens = tokenize(input);
+    }
+
+    #[test]
+    #[should_panic]
+    fn tokenize_panic04() {
+        let input = "(1 + - 2)";
+        let _tokens = tokenize(input);
+    }
+
+}

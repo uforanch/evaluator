@@ -1,3 +1,5 @@
+use std::any::Any;
+
 #[derive(Clone, Debug, PartialEq)]
 enum Operation {
     MULTIPLY,
@@ -35,13 +37,6 @@ struct BinaryOpNodes {
     operation: Operation
 }
 
-trait Operation {
-    fn getOperation(&self) -> Operation;
-}
-
-trait Number {
-    fn getValue(&self) -> f64;
-}
 
 trait Evaluable {
     fn eval(&self) -> f64;
@@ -50,18 +45,6 @@ trait Evaluable {
 
 impl Evaluable for NumberNodes {
     fn eval(&self) -> f64 {
-        self.value
-    }
-}
-
-impl getOperation for BinaryOpNodes {
-    fn getOperation(&self) -> Operation {
-        self.operation.clone()
-    }
-}
-
-impl getValue for NumberNodes {
-    fn getValue(&self) -> f64 {
         self.value
     }
 }
@@ -87,12 +70,6 @@ impl Evaluable for BinaryOpNodes {
     }
 }
 
-impl drop for BinaryOpNodes {
-    fn drop(&mut self) {
-        delete self.left;
-        delete self.right;
-    }
-}
 
 /*
 In my other code - I made a single get_next_token, 
@@ -199,7 +176,7 @@ fn parseExpression(tokens: &Vec<Token>)-> f64 {
         Operation::ADD,
         Operation::SUBTRACT
     ];
-    for (i=0; i<tokens.len(); i++){
+    for i in 0..tokens.len() {
         let currentToken = &tokens[i];
         match currentToken {
             Token::NUMBER(value) => {
@@ -257,7 +234,7 @@ fn parseExpression(tokens: &Vec<Token>)-> f64 {
         }
     }
     let out = stackOfStacks.pop().unwrap().eval();
-    delete stackOfStacks;
+    
     out
 
 }

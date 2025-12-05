@@ -1,4 +1,3 @@
-use std::any::Any;
 
 #[derive(Clone, Debug, PartialEq)]
 enum Operation {
@@ -27,48 +26,28 @@ whether ownership will be from two items (the vec and node), etc.
 We'll start here and modify. 
 */
 
-struct NumberNodes {
-    value: f64
+enum Node {
+    NUMBER(f64),
+    BINARY_OP(Box<Option<Node>>, Box<Option<Node>>, Operation)
 }
 
-struct BinaryOpNodes {
-    left: Option<Box<dyn Evaluable>>,
-    right: Option<Box<dyn Evaluable>>,
-    operation: Operation
-}
-
-
-trait Evaluable {
-    fn eval(&self) -> f64;
-    fn as_any(&self) -> &dyn Any { self }
-}
-
-impl Evaluable for NumberNodes {
-    fn eval(&self) -> f64 {
-        self.value
-    }
-}
-
-impl Evaluable for BinaryOpNodes {
-    fn eval(&self) -> f64 {
-        let left_value = match &self.left {
-            Some(node) => node.eval(),
-            None => panic!("Left node is not set")
-        };
-
-        let right_value = match &self.right {
-            Some(node) => node.eval(),
-            None => panic!("Right node is not set")
-        };
-
-        match self.operation {
-            Operation::MULTIPLY => left_value * right_value,
-            Operation::DIVIDE => left_value / right_value,
-            Operation::ADD => left_value + right_value,
-            Operation::SUBTRACT => left_value - right_value
+fn evaluateNodeTree(node: Node) -> f64 {
+    match node {
+        Node::NUMBER(value) => value,
+        Node::BINARY_OP(left, right, operation) => {
+            let left_value = evaluateNodeTree(left.unwrap());
+            let right_value = evaluateNodeTree(right.unwrap());
+            match operation {
+                Operation::MULTIPLY => left_value * right_value,
+                Operation::DIVIDE => left_value / right_value,
+                Operation::ADD => left_value + right_value,
+                Operation::SUBTRACT => left_value - right_value
+            }
         }
     }
 }
+
+
 
 
 /*
@@ -168,7 +147,7 @@ fn tokenize(input: &str)-> Vec<Token> {
 
 fn parseExpression(tokens: &Vec<Token>)-> f64 {
 
-    let mut stackOfStacks = Vec::<Vec<dyn Evaluable>>::new();
+    let mut stackOfStacks = Vec::<Vec<Node>>::new();
     stackOfStacks.push(Vec::new());
     let opPrecedence = [
         Operation::MULTIPLY,
@@ -180,43 +159,54 @@ fn parseExpression(tokens: &Vec<Token>)-> f64 {
         let currentToken = &tokens[i];
         match currentToken {
             Token::NUMBER(value) => {
-                let numberNode = NumberNodes { value: *value };
-                stackOfStacks.last_mut().ok_or().push(Box::new(numberNode));
+                let numberNode = Node::NUMBER(*value);
+                if let Some(stack) = stackOfStacks.last_mut(){
+                    stack.push(numberNode);
+                } else {
+                    panic!("No stack available to push number node");
+                }
             }
             Token::OPERATION(op) => {
                 // Handle operation
-                let opNode = BinaryOpNodes {left: None, right: None, operation: op.clone() };
-                stackOfStacks.last_mut().ok_or().push(Box::new(opNode));
+                let opNode = Node::BINARY_OP(Box::new(None), Box::new(None), op.clone());
+                if let Some(stack) = stackOfStacks.last_mut(){
+                    stack.push(opNode);
+                } else {
+                    panic!("No stack available to push operation node");
+                }
             }
             Token::LPAREN => {
                 stackOfStacks.push(Vec::new());
             }
             Token::RPAREN  | Token::END => {
-                let completedStack = stackOfStacks.pop().unwrap();
+                let mut completedStack = stackOfStacks.pop().unwrap();
                 // Handle completed sub-expression
-                let currentStack = Vec::<Box<dyn Evaluable>>::new();
-                let endStack = Vec::<Box<dyn Evaluable>>::new();
-                while (completedStack.len()> 0){
+                let mut currentStack = Vec::<Node>::new();
+                let mut endStack = Vec::<Node>::new();
+                while completedStack.len()> 0 {
                     currentStack.push(completedStack.pop().unwrap());
                 }
                 for op in opPrecedence.iter() {
                     while currentStack.len() > 0 {
                         let node = currentStack.pop().unwrap();
-                        match node.as_any().downcast_ref::<BinaryOpNodes>() {
-                            Some(opNode) if opNode.getOperation() == *op => {
-                                let right = endStack.pop().unwrap();
+                        match node {
+                            Node::BINARY_OP(_,_, operation) if operation == *op =>{
+                                let right = currentStack.pop().unwrap();
                                 let left = endStack.pop().unwrap();
-                                let newOpNode = BinaryOpNodes {
-                                    left: Some(left),
-                                    right: Some(right),
-                                    operation: opNode.getOperation()
-                                };
-                                endStack.push(Box::new(newOpNode));
+                                let newOpNode = Node::BINARY_OP(
+                                    Box::new(Some(left)),
+                                    Box::new(Some(right)),
+                                    operation.clone()
+                                );
+                                endStack.push(newOpNode);
                             }
                             _ => {
                                 endStack.push(node);
                             }
                         }
+                            
+                            
+                        
                     }
                     while endStack.len() > 0 {
                         currentStack.push(endStack.pop().unwrap());
@@ -226,14 +216,15 @@ fn parseExpression(tokens: &Vec<Token>)-> f64 {
                 if stackOfStacks.len() == 0 {
                     stackOfStacks.push(currentStack);
                 } else {
-                    stackOfStacks.last_mut().ok_or().append(currentStack.last().unwrap());
+                    
+                    stackOfStacks.last_mut().unwrap().append(currentStack.as_mut());
                 }
  
             }
 
         }
     }
-    let out = stackOfStacks.pop().unwrap().eval();
+    let out = evaluateNodeTree(stackOfStacks.pop().unwrap().pop().unwrap());
     
     out
 

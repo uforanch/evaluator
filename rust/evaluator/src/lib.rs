@@ -35,12 +35,33 @@ struct BinaryOpNodes {
     operation: Operation
 }
 
+trait Operation {
+    fn getOperation(&self) -> Operation;
+}
+
+trait Number {
+    fn getValue(&self) -> f64;
+}
+
 trait Evaluable {
     fn eval(&self) -> f64;
+    fn as_any(&self) -> &dyn Any { self }
 }
 
 impl Evaluable for NumberNodes {
     fn eval(&self) -> f64 {
+        self.value
+    }
+}
+
+impl getOperation for BinaryOpNodes {
+    fn getOperation(&self) -> Operation {
+        self.operation.clone()
+    }
+}
+
+impl getValue for NumberNodes {
+    fn getValue(&self) -> f64 {
         self.value
     }
 }
@@ -63,6 +84,13 @@ impl Evaluable for BinaryOpNodes {
             Operation::ADD => left_value + right_value,
             Operation::SUBTRACT => left_value - right_value
         }
+    }
+}
+
+impl drop for BinaryOpNodes {
+    fn drop(&mut self) {
+        delete self.left;
+        delete self.right;
     }
 }
 
@@ -186,18 +214,52 @@ fn parseExpression(tokens: &Vec<Token>)-> f64 {
             Token::LPAREN => {
                 stackOfStacks.push(Vec::new());
             }
-            Token::RPAREN => {
+            Token::RPAREN  | Token::END => {
                 let completedStack = stackOfStacks.pop().unwrap();
                 // Handle completed sub-expression
+                let currentStack = Vec::<Box<dyn Evaluable>>::new();
+                let endStack = Vec::<Box<dyn Evaluable>>::new();
+                while (completedStack.len()> 0){
+                    currentStack.push(completedStack.pop().unwrap());
+                }
+                for op in opPrecedence.iter() {
+                    while currentStack.len() > 0 {
+                        let node = currentStack.pop().unwrap();
+                        match node.as_any().downcast_ref::<BinaryOpNodes>() {
+                            Some(opNode) if opNode.getOperation() == *op => {
+                                let right = endStack.pop().unwrap();
+                                let left = endStack.pop().unwrap();
+                                let newOpNode = BinaryOpNodes {
+                                    left: Some(left),
+                                    right: Some(right),
+                                    operation: opNode.getOperation()
+                                };
+                                endStack.push(Box::new(newOpNode));
+                            }
+                            _ => {
+                                endStack.push(node);
+                            }
+                        }
+                    }
+                    while endStack.len() > 0 {
+                        currentStack.push(endStack.pop().unwrap());
+                    }
+
+                }
+                if stackOfStacks.len() == 0 {
+                    stackOfStacks.push(currentStack);
+                } else {
+                    stackOfStacks.last_mut().ok_or().append(currentStack.last().unwrap());
+                }
+ 
             }
-            Token::END => {
-                // Handle end of expression
-            }
+
         }
     }
+    let out = stackOfStacks.pop().unwrap().eval();
+    delete stackOfStacks;
+    out
 
-
-    0.0
 }
 
 
@@ -270,6 +332,14 @@ mod tests {
     fn tokenize_panic04() {
         let input = "(1 + - 2)";
         let _tokens = tokenize(input);
+    }
+
+    #[test]
+    fn evaluate01() {
+        let input = "33 + 5 * (2 - 8)";
+        let tokens = tokenize(input);
+        let result = parseExpression(&tokens);
+        assert_eq!(result, 3.0);
     }
 
 }

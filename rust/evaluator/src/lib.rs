@@ -104,6 +104,9 @@ fn tokenize(input: &str)-> Vec<Token> {
 
             }
             Token::RPAREN | Token::END =>{
+                if let Some(Token::LPAREN) = lastToken {
+                    panic!("Invalid syntax: empty parentheses");
+                } 
                 if let Token::RPAREN = currentToken {
                     parenCount -= 1;
                     if parenCount < 0 {
@@ -122,6 +125,8 @@ fn tokenize(input: &str)-> Vec<Token> {
                 parenCount += 1;
                 if let Some(Token::NUMBER(_)) = lastToken {
                     panic!("Invalid syntax: opening parenthesis cannot follow a number");
+                } else if let Some(Token::RPAREN) = lastToken {
+                    panic!("Invalid syntax: opening parenthesis cannot follow a closing parenthesis");
                 }
                 tokensFinal.push(currentToken);
             }
@@ -229,7 +234,7 @@ fn parseExpression(tokens: &Vec<Token>)-> f64 {
     out
 }
 
-pu b fn evaluate(input: &str) -> f64 {
+pub fn evaluate(input: &str) -> f64 {
     let tokens = tokenize(input);
     let result = parseExpression(&tokens);
     result
@@ -307,12 +312,36 @@ mod tests {
         let _tokens = tokenize(input);
     }
 
+
+    #[test]
+    #[should_panic]
+    fn tokenize_panic05() {
+        let input = "()";
+        let _tokens = tokenize(input);
+    }
+
+    #[test]
+    #[should_panic]
+    fn tokenize_panic06() {
+        let input = "(1 + 2)(2)";
+        let _tokens = tokenize(input);
+    }
+    
+    
     #[test]
     fn evaluate01() {
         let input = "33 + 5 * (2 - 8)";
         let tokens = tokenize(input);
         let result = parseExpression(&tokens);
         assert_eq!(result, 3.0);
+    }
+
+    #[test]
+    fn evaluate02() {
+        let input = "(500)";
+        let tokens = tokenize(input);
+        let result = parseExpression(&tokens);
+        assert_eq!(result, 500.0);
     }
 
 }

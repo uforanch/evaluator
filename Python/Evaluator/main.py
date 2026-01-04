@@ -48,50 +48,80 @@ class BinaryOpNode(ExprNode):
             return self.left.evaluate() / self.right.evaluate()
         else:
             raise ValueError("Unknown operator")
+                    
+def tokenize(expr: str) -> List[Tuple[token, str]]:
+    out_str = "" 
+    for c in expr:
+        if c in '0123456789+-*/().':
+            out_str += c
+            
+    tokens = [] 
+    i=0
+    while i < len(out_str):
+        if out_str[i]=="(":
+            tokens.append((token.LPAREN, out_str[i]))
+            i+=1
+        elif out_str[i]==")":
+            tokens.append((token.RPAREN, out_str[i]))
+            i+=1
+        elif out_str[i]=="+":
+            tokens.append((token.PLUS, out_str[i]))
+            i+=1
+        elif out_str[i]=="-":
+            tokens.append((token.MINUS, out_str[i]))
+            i+=1
+        elif out_str[i]=="*":
+            tokens.append((token.TIMES, out_str[i]))
+            i+=1
+        elif out_str[i]=="/":
+            tokens.append((token.DIVIDE, out_str[i]))
+            i+=1
+        else:
+            i_s = i
+            i_c = i
+            while i_c < len(out_str) and out_str[i_c] in '0123456789.':
+                i_c += 1
+            tokens.append((token.NUMBER, float(out_str[i_s:i_c])))
+            i=i_c
         
-class Tokenizer:
-    def __init__(self, text: str):
-        self.text = text
-        self.pos = 0
+    tokens.append((token.EOF, None))
     
-    def get_next_token(self):
-        if self.pos >= len(self.text):
-            return (token.EOF, None)
-        c = self.text[self.pos]
-        self.pos += 1
-        if c == '+':
-            return (token.PLUS, c)
-        elif c== '-':
-            return (token.MINUS, c)
-        elif c == '*':
-            return (token.TIMES, c) 
-        elif c == '/':
-            return (token.DIVIDE, c)
-        elif c == '(':
-            return (token.LPAREN, c)
-        elif c == ')':
-            return (token.RPAREN, c)
-        elif c.isdigit():
-            return (token.NUMBER, c)
-        elif c.isspace():
-            return self.get_next_token()
-        
-    def gen(self):
-        last_token_type = None
-        last_token_value = None
-        while last_token_type != token.EOF:
-            tok_type, tok_value = self.get_next_token()
-            yield (tok_type, tok_value)
-            last_token_type, last_token_value = (tok_type, tok_value)
+    tokens_01 = []
+    for i in range(len(tokens)):
+        tok_type, tok_value = tokens[i]
+        if i>0:
+            last_tok_type, last_tok_value = tokens[i-1]
+        else:
+            last_tok_type, last_tok_value = None, None
+        if tok_type == token.MINUS:
+            next_tok_type, next_tok_value = tokens[i+1]
+            if next_tok_type == token.NUMBER and tokens_01 and tokens_01[-1][0] in (token.PLUS, token.MINUS, token.TIMES, token.DIVIDE, token.LPAREN):
+                
+                tok_type = token.NUMBER
+                tok_value = -next_tok_value
+            elif next_tok_type == token.LPAREN and last_tok_type in (token.PLUS, token.MINUS, token.TIMES, token.DIVIDE, None):
+                tokens_01.append((token.NUMBER, -1))
+                tokens_01.append((token.TIMES, '*'))
+                continue
+            
+                
+            
+        tokens_01.append((tok_type, tok_value))
+    return tokens_01
+
                 
 class Parser:
-    def parse_expression(self,tokenizer: Tokenizer) -> List[Tuple[token, str]]:
+    def parse_expression(self, tokens: List[Tuple[token, str]]) -> List[Tuple[token, str]]:
+
+            
         last_token_type = None
         last_token_value = None
         paren_score = 0
         parsed_tokens = []
+        i=0
         while True:
-            tok_type, tok_value = tokenizer.get_next_token()
+            tok_type, tok_value = tokens[i]
+            i+=1
             if tok_type == token.EOF and paren_score==0:
                 parsed_tokens.append((tok_type, tok_value))
                 return parsed_tokens
@@ -117,18 +147,14 @@ class Parser:
                 if last_token_type in (token.PLUS, token.MINUS, token.TIMES, token.DIVIDE):
                     if tok_type in (token.PLUS, token.MINUS, token.TIMES, token.DIVIDE):
                         raise ValueError("Two operators in a row")
-                if last_token_type == token.NUMBER:
-                    if tok_type == token.NUMBER:
-                        tok_value = last_token_value + tok_value
-                        parsed_tokens.pop()
             parsed_tokens.append((tok_type, tok_value))
             
             
             last_token_type, last_token_value = (tok_type, tok_value)
     
-    def parse(self, tokenizer: Tokenizer) -> ExprNode:
+    def parse(self, token_list: List[Tuple[token, str]]) -> ExprNode:
             
-        token_list = self.parse_expression(tokenizer)
+        token_list = self.parse_expression(token_list)
         
         """
         difficulty - it would be EASY to do this with Python's ability to
@@ -138,10 +164,7 @@ class Parser:
         But instead... we have to make something that I'll be able to implement in other languages.
         """
         stack_of_stacks = [[], []]
-        last_token_type = None
-        last_token_value = None
-        i = 0
-        
+
         for t in token_list:
             token_type, token_value = t
             if token_type == token.LPAREN:
@@ -154,7 +177,7 @@ class Parser:
                 for op in (token.TIMES, token.DIVIDE, token.PLUS, token.MINUS):
                     while current_stack:
                         node = current_stack.pop() 
-                        if isinstance(node, BinaryOpNode) and node.op == op:
+                        if isinstance(node, BinaryOpNode) and node.op == op and node.left is None:
                             node.left = next_stack.pop()
                             node.right = current_stack.pop()
                             next_stack.append(node)
@@ -173,12 +196,14 @@ class Parser:
         return stack_of_stacks[0][0]
     
     def evaluate_expression(self, expr: str) -> float:
-        tokenizer = Tokenizer(expr)
-        expr_tree = self.parse(tokenizer)
+        
+        expr_tree = self.parse(tokenize(expr))
         return expr_tree.evaluate()
         
         
-print(Parser().evaluate_expression("(3+53+1)* (3/\t5)-7"))
+#print(Parser().evaluate_expression("(3+53+1)* (3/\t5)-7"))
+#print(Parser().evaluate_expression("7-(3+4)"))
+print(Parser().evaluate_expression("-(3+4)"))
 parser = argparse.ArgumentParser(description="Process some integers.")
 parser.add_argument('-e', '--expr', type=str, help='An expression to evaluate')
 

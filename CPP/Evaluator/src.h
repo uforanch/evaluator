@@ -1,5 +1,6 @@
 #include <iostream>
 #include <vector>
+#include <map>
 
 enum Operation {
     MULTIPLY,
@@ -52,7 +53,7 @@ class BinaryOpNode : public ExprNode {
 
 struct Token {
     enum Type { NUMBER, OPERATOR, LPAREN, RPAREN, END} type;
-    int value = 0;
+    std::string value = "";
 };
 
 class Tokenizer {
@@ -77,33 +78,35 @@ class Tokenizer {
             case '*':
             //std::cout << '*';
                 returnToken.type = Token::OPERATOR;
-                returnToken.value = 1;
+                returnToken.value = "*";
                 pos++;
                 return returnToken;
             case '/':
             //std::cout << '/';
                 returnToken.type = Token::OPERATOR;
-                returnToken.value = 2;
+                returnToken.value = "/";
                 pos++;
                 return returnToken;         
             case '+':
             //std::cout << '+';
                 returnToken.type = Token::OPERATOR;
-                returnToken.value = 3;
+                returnToken.value = "+";
                 pos++;
                 return returnToken;
             case '-':
            //std::cout << '-';
                 returnToken.type = Token::OPERATOR;
-                returnToken.value = 4;
+                returnToken.value = "-";
                 pos++;
                 return returnToken;
             case '(':
                 returnToken.type = Token::LPAREN;
+                returnToken.value = "(";
                 pos++;
                 return returnToken;
             case ')':
                 returnToken.type = Token::RPAREN;
+                returnToken.value = ")";
                 pos++;
                 return returnToken;
             default:
@@ -126,12 +129,136 @@ class Parser {
     
     */
     public:
-    std::vector<Token> parse_expression(Tokenizer* tokenizer){
+    std::vector<Token> tokenize(const std::string& expr){
+        std::string out_str= "";
+        for(int i=0; i<expr.size(); i++){
+            char c = expr.at(i);
+            if (std::isspace(static_cast<unsigned char>(c))){
+                continue;
+            } else if (std::isdigit(c) || (c == '(') || (c == ')') || (c == '+') || (c == '-') || (c == '*') || (c == '/')){
+                out_str += c;
+            } else {
+                throw std::runtime_error("Unknown character in expression");
+            }
+        }
+        std::vector<Token> tokens;
+        int i = 0;
+        while (i < out_str.size()){
+
+            Token returnToken;
+                if (i >= out_str.size()) {
+                returnToken.type = Token::END;
+                tokens.push_back(returnToken);
+                i++;
+                continue;
+            }
+
+            char c = out_str.at(i);
+
+            switch (c){
+            case '*':
+            //std::cout << '*';
+                returnToken.type = Token::OPERATOR;
+                returnToken.value = "*";
+                i++;
+                tokens.push_back(returnToken);
+                continue;
+            case '/':
+            //std::cout << '/';
+                returnToken.type = Token::OPERATOR;
+                returnToken.value = "/";     
+                i++;
+                tokens.push_back(returnToken);
+                continue;   
+            case '+':
+            //std::cout << '+';
+                returnToken.type = Token::OPERATOR;
+                returnToken.value = "+";
+                i++;
+                tokens.push_back(returnToken);
+                continue;
+            case '-':
+           //std::cout << '-';
+                returnToken.type = Token::OPERATOR;
+                returnToken.value = "-";
+                i++;
+                tokens.push_back(returnToken);
+                continue;
+            case '(':
+                returnToken.type = Token::LPAREN;
+                returnToken.value = "(";
+                i++;
+                tokens.push_back(returnToken);
+                continue;
+            case ')':
+                returnToken.type = Token::RPAREN;
+                returnToken.value = ")";
+                i++;
+                tokens.push_back(returnToken);
+                continue;
+            default:
+                int i_s = i;
+                int i_f = i;
+                returnToken.type = Token::NUMBER;
+                returnToken.value = "";
+                while (i_f < out_str.size()){
+                    char c_n = out_str.at(i_f);
+                    if (std::isdigit(c_n) || (c_n == '.')){
+                        returnToken.value += c_n;
+                        i_f++;
+                    } else {
+                        break;
+                    }
+                }
+                tokens.push_back(returnToken);
+                i = i_f;
+                continue;
+            }       
+        }
+        std::vector<Token> endTokenVec;
+        for (int i =0; i< tokens.size()-1; i++){
+            std::string lastTokenVal = (i > 0) ? tokens.at(i-1).value : "";
+            Token::Type lastTokenType = (i > 0) ? tokens.at(i-1).type : Token::END;
+            Token::Type currTokenType = tokens.at(i).type;
+            std::string currTokenVal = tokens.at(i).value;
+            if  (currTokenVal == "-"){
+                Token::Type nextTokenType = tokens.at(i+1).type;
+                std::string nextTokenVal = tokens.at(i+1).value;
+                if (nextTokenType==Token::NUMBER && lastTokenType == Token::OPERATOR){
+                    Token newToken;
+                    newToken.type = Token::NUMBER;
+                    newToken.value = "-" + nextTokenVal;
+                    endTokenVec.push_back(newToken);
+                    i++;
+                    continue;
+                } else if (nextTokenType==Token::NUMBER && lastTokenType == Token::LPAREN){
+                    Token newToken;
+                    newToken.type = Token::NUMBER;
+                    newToken.value = "-" + nextTokenVal;
+                    endTokenVec.push_back(newToken);
+                    i++;
+                    continue;
+                } else {
+                    endTokenVec.push_back(tokens.at(i));
+                    continue;
+                }
+            } else {
+                endTokenVec.push_back(tokens.at(i));
+            }
+        }
+
+
+        return endTokenVec;
+    }
+
+    std::vector<Token> parse_expression(std::string expression){
         int tokensCollected = 0;
         int parenCount = 0;
-        std::vector<Token> outputTokens;
-        while (true){
-            Token t = tokenizer->getNextToken();
+        std::vector<Token> outputTokens = tokenize(expression);
+        int i = 0;
+
+
+        for (Token t : outputTokens){
             if ((t.type == Token::END) && (parenCount == 0)){
                 outputTokens.push_back(t);
                 //std::cout << "End of expression reached with balanced parentheses." << std::endl;
@@ -163,10 +290,6 @@ class Parser {
                     Token prevToken = outputTokens.back();
                     if (prevToken.type == Token::RPAREN){
                         throw std::runtime_error("Missing operator between operands");
-                    } else if (prevToken.type == Token::NUMBER){
-                        t.value = prevToken.value * 10 + t.value;
-                        outputTokens.pop_back();
-                        outputTokens.push_back(t);
                         tokensCollected ++;
                     } else {
                         outputTokens.push_back(t);
@@ -198,11 +321,18 @@ class Parser {
         }
     }
 
-    ExprNode* parseToTree(Tokenizer* tokenizer){
-        std::vector<Token> tokens = parse_expression(tokenizer);
+    ExprNode* parseToTree(std::string expression){
+        
+        std::vector<Token> tokens = tokenize(expression);
         std::vector<std::vector<ExprNode*>> stackOfStacks;
         stackOfStacks.push_back(std::vector<ExprNode*>());
         std::vector<Operation> opPrecedence = {MULTIPLY, DIVIDE, ADD, SUBTRACT};
+        std::map<std::string, Operation> opMap = {
+            {"*", MULTIPLY},
+            {"/", DIVIDE},
+            {"+", ADD},
+            {"-", SUBTRACT}
+        };
         for (size_t i =0; i < tokens.size(); i++){
             //std::cout << "Processing token " << i << std::endl;
             Token t = tokens.at(i);
@@ -244,6 +374,10 @@ class Parser {
                                 nextStack.push_back(node);
                                 continue;
                             }
+                            if (opNode->left == nullptr || opNode->right == nullptr){
+                                nextStack.push_back(node);
+                                continue;
+                            }
                             //std::cout << "Processing operation node" << std::endl;
                             opNode->left = nextStack.back();
                             nextStack.pop_back();
@@ -281,12 +415,12 @@ class Parser {
 
             }  else if (t.type == Token::NUMBER){
                 //std::cout << "Creating number node for value: " << t.value << std::endl;
-                ExprNode* numberNode = new NumberNode(t.value);
+                ExprNode* numberNode = new NumberNode(std::stod(t.value));
                 stackOfStacks.back().push_back(numberNode);
 
             } else if (t.type == Token::OPERATOR){
                 //std::cout << "Creating operator node for operator: " << t.value << std::endl;
-                ExprNode* opNode = new BinaryOpNode(opPrecedence.at(t.value-1), nullptr, nullptr);
+                ExprNode* opNode = new BinaryOpNode(opMap.at(t.value), nullptr, nullptr);
                 stackOfStacks.back().push_back(opNode);
             }
             //std::cout << "Current stack size: " << stackOfStacks.back().size() << std::endl;
@@ -307,11 +441,11 @@ class Parser {
     ADDITION: need to test if memory is freed properly!
     */
     double evaluateExpression(const std::string& expr){
-        Tokenizer* tokenizer = new Tokenizer(expr);
-        ExprNode* root = parseToTree(tokenizer);
+        //Tokenizer* tokenizer = new Tokenizer(expr);
+        ExprNode* root = parseToTree(expr);
         double result = root->evaluate();
         delete root;
-        delete tokenizer;
+        //delete tokenizer;
         return result;
     }
 };

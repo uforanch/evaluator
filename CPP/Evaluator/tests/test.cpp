@@ -14,38 +14,37 @@ TEST_CASE("Tokenizer1"){
 
     std::cout << token.value << std::endl;
     REQUIRE(token.type == Token::NUMBER);
-    REQUIRE(token.value == 3);
+    REQUIRE(token.value == "3");
 
 
     token = tokenizer.getNextToken();
 
     std::cout << token.value << std::endl;
     REQUIRE(token.type == Token::OPERATOR);
-    REQUIRE(token.value == 3);
+    REQUIRE(token.value == "+");
 
 
     token = tokenizer.getNextToken();
     REQUIRE(token.type == Token::NUMBER);
-    REQUIRE(token.value == 5);
+    REQUIRE(token.value == "5");
 
     token = tokenizer.getNextToken();
     REQUIRE(token.type == Token::OPERATOR);
-    REQUIRE(token.value == 1);
+    REQUIRE(token.value == "*");
 
     token = tokenizer.getNextToken();
     REQUIRE(token.type == Token::LPAREN);
 
     token = tokenizer.getNextToken();
     REQUIRE(token.type == Token::NUMBER);
-    REQUIRE(token.value == 2);
+    REQUIRE(token.value == "2");
 
     token = tokenizer.getNextToken();
     REQUIRE(token.type == Token::OPERATOR);
-    REQUIRE(token.value == 4);
-
+    REQUIRE(token.value == "-");
     token = tokenizer.getNextToken();
     REQUIRE(token.type == Token::NUMBER);
-    REQUIRE(token.value == 8);
+    REQUIRE(token.value == "8");
 
     token = tokenizer.getNextToken();
     REQUIRE(token.type == Token::RPAREN);
@@ -55,23 +54,23 @@ TEST_CASE("Tokenizer1"){
 }
 
 TEST_CASE("Parser1"){
-    Tokenizer tokenizer("))");
-    REQUIRE_THROWS_WITH(Parser().parse_expression(&tokenizer), "Mismatched parentheses");
+    //Tokenizer tokenizer("))");
+    REQUIRE_THROWS_WITH(Parser().parse_expression("))"), "Mismatched parentheses");
 }
 
 TEST_CASE("Parser2"){
-    Tokenizer tokenizer("()");
-    REQUIRE_THROWS_WITH(Parser().parse_expression(&tokenizer), "Empty parentheses");
+    //Tokenizer tokenizer("()");
+    REQUIRE_THROWS_WITH(Parser().parse_expression("()"), "Empty parentheses");
 }
 
 TEST_CASE("Parser3"){
-    Tokenizer tokenizer("(+3)");
-    REQUIRE_THROWS_WITH(Parser().parse_expression(&tokenizer), "Operator cannot follow left parenthesis");
+    //Tokenizer tokenizer("(+3)");
+    REQUIRE_THROWS_WITH(Parser().parse_expression("(+3)"), "Operator cannot follow left parenthesis");
 }
 
 TEST_CASE("Parser4"){
-    Tokenizer tokenizer("(3+)");
-    REQUIRE_THROWS_WITH(Parser().parse_expression(&tokenizer), "Missing operand before right parenthesis");
+    //Tokenizer tokenizer("(3+)");
+    REQUIRE_THROWS_WITH(Parser().parse_expression("(3+)"), "Missing operand before right parenthesis");
 }
 
 

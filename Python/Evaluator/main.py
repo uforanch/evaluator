@@ -203,7 +203,8 @@ class Parser:
         
 #print(Parser().evaluate_expression("(3+53+1)* (3/\t5)-7"))
 #print(Parser().evaluate_expression("7-(3+4)"))
-print(Parser().evaluate_expression("-(3+4)"))
+#print(Parser().evaluate_expression("-(3+4)"))
+print(Parser().evaluate_expression("6/3/2"))
 parser = argparse.ArgumentParser(description="Process some integers.")
 parser.add_argument('-e', '--expr', type=str, help='An expression to evaluate')
 

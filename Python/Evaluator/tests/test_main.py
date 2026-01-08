@@ -106,3 +106,9 @@ def test_eval03():
     s = "-(7+70)"
     x = Parser().evaluate_expression(s)
     assert x == pytest.approx(-77.0)
+    
+
+def test_eval04_ltr():
+    s = "6/3/2"
+    x = Parser().evaluate_expression(s)
+    assert x == pytest.approx(1.0)

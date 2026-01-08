@@ -1,4 +1,4 @@
-
+use assert_approx_eq::assert_approx_eq;
 #[derive(Clone, Debug, PartialEq)]
 enum Operation {
     MULTIPLY,
@@ -62,9 +62,13 @@ but I don't think it would actually make my code simpler in C++
 
 */
 
+
 fn tokenize(input: &str)-> Vec<Token> {
+    
     let mut tokensFirstPass = Vec::new();
-    for c in String::from(input).chars() {
+    let mut i = 0;
+    while i < input.len() {
+        let c = input.chars().nth(i).unwrap();
         match c {
             '+' => tokensFirstPass.push(Token::OPERATION(Operation::ADD)),
             '-' => tokensFirstPass.push(Token::OPERATION(Operation::SUBTRACT)),
@@ -72,19 +76,62 @@ fn tokenize(input: &str)-> Vec<Token> {
             '/' => tokensFirstPass.push(Token::OPERATION(Operation::DIVIDE)),
             '(' => tokensFirstPass.push(Token::LPAREN),
             ')' => tokensFirstPass.push(Token::RPAREN),
-            '0'..='9' => {
-                let value = c.to_digit(10).unwrap() as f64;
+            '0'..='9' | '.'=> {
+                let mut s = String::new();
+                while i < input.len() {
+                    let c_inner = input.chars().nth(i).unwrap();
+                    if c_inner.is_digit(10) || c_inner == '.' {
+                        s.push(c_inner);
+                        i += 1;
+                    } else {
+                        break;
+                    }
+                }
+                let value: f64 = s.parse().unwrap();
                 tokensFirstPass.push(Token::NUMBER(value));
+                continue;
             },
             _ => {}
         }
+        i += 1;
     }
     tokensFirstPass.push(Token::END);
+
+    let mut tokensMinusPass = Vec::new();
+    let mut j = 0;
+    while  j<=tokensFirstPass.len()-1 {
+        let currentToken = &tokensFirstPass[j];
+        if let Token::OPERATION(Operation::SUBTRACT) = currentToken {
+            if let Token::NUMBER(val) = tokensFirstPass[j + 1]{
+                if (j == 0 || matches!(tokensFirstPass[j - 1], Token::OPERATION(_))) {
+                    tokensMinusPass.push(Token::NUMBER(-1.0 * val));
+                    j+=1;
+
+                } else {
+                    tokensMinusPass.push(currentToken.clone());
+                }
+            } else if matches!(tokensFirstPass[j + 1], Token::LPAREN) {
+
+                if (j == 0 || matches!(tokensFirstPass[j - 1], Token::OPERATION(_))) {
+                    tokensMinusPass.push(Token::NUMBER(-1.0));
+                    tokensMinusPass.push(Token::OPERATION(Operation::MULTIPLY));
+                } else {
+                    tokensMinusPass.push(currentToken.clone());
+                }
+            } else {
+                tokensMinusPass.push(currentToken.clone());
+            }
+        } else {
+            tokensMinusPass.push(currentToken.clone());
+        }
+        j+=1;
+    } 
+
     let mut tokensFinal = Vec::<Token>::new();
     let mut parenCount = 0;
     let mut tokensStack  = Vec::<Token>::new();
-    while tokensFirstPass.len() > 0 {
-        tokensStack.push(tokensFirstPass.pop().unwrap());
+    while tokensMinusPass.len() > 0 {
+        tokensStack.push(tokensMinusPass.pop().unwrap());
     }
     let mut lastToken: Option<Token> = None;
     while tokensStack.len() > 0 {
@@ -93,9 +140,7 @@ fn tokenize(input: &str)-> Vec<Token> {
         match currentToken {
             Token::NUMBER(_value) =>{
                 if let Some(Token::NUMBER(value)) = lastToken {
-                    tokensFinal.pop();
-                    let new_value = value * 10.0 + _value;
-                    tokensFinal.push(Token::NUMBER(new_value));
+                    panic!("Number cannot follow another number")
                 } else if let Some(Token::RPAREN) = lastToken {
                     panic!("Invalid syntax: number cannot follow a closing parenthesis");
                 } else {
@@ -148,6 +193,7 @@ fn tokenize(input: &str)-> Vec<Token> {
 
     }
     tokensFinal   
+
 }
 
 fn parseExpression(tokens: &Vec<Token>)-> f64 {
@@ -160,8 +206,13 @@ fn parseExpression(tokens: &Vec<Token>)-> f64 {
         Operation::ADD,
         Operation::SUBTRACT
     ];
-    for i in 0..tokens.len() {
-        let currentToken = &tokens[i];
+    for i in 0..tokens.len()+1 {
+        let mut currentToken: &Token;
+        if i<=tokens.len()-1 {
+            currentToken = &tokens[i];
+        } else {
+            currentToken = &Token::END;
+        }
         match currentToken {
             Token::NUMBER(value) => {
                 let numberNode = Node::NUMBER(*value);
@@ -195,7 +246,7 @@ fn parseExpression(tokens: &Vec<Token>)-> f64 {
                     while currentStack.len() > 0 {
                         let node = currentStack.pop().unwrap();
                         match node {
-                            Node::BINARY_OP(_,_, operation) if operation == *op =>{
+                            Node::BINARY_OP(l,_, operation) if operation == *op && l.is_none() => {
                                 let right = currentStack.pop().unwrap();
                                 let left = endStack.pop().unwrap();
                                 let newOpNode = Node::BINARY_OP(
@@ -308,7 +359,7 @@ mod tests {
     #[test]
     #[should_panic]
     fn tokenize_panic04() {
-        let input = "(1 + - 2)";
+        let input = "(1 + * 2)";
         let _tokens = tokenize(input);
     }
 
@@ -342,6 +393,21 @@ mod tests {
         let tokens = tokenize(input);
         let result = parseExpression(&tokens);
         assert_eq!(result, 500.0);
+    }
+    #[test]
+    fn evaluate03() {
+        let input = "7-(3.1+4)";
+        let tokens = tokenize(input);
+        let result = parseExpression(&tokens);
+        assert_approx_eq!(result, -0.1);
+    }
+
+    #[test]
+    fn evaluate04() {
+        let input = "-(7--7)";
+        let tokens = tokenize(input);
+        let result = parseExpression(&tokens);
+        assert_eq!(result, -14.0);
     }
 
 }
